@@ -3,6 +3,19 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 const root = new URL('../public/', import.meta.url);
+
+// Read the current HTML stylesheet URL instead of coupling tests to a release tag.
+function stylesheetHref(html) {
+  const links = [...html.matchAll(/<link\b[^>]*>/gi)].map(match=>match[0]);
+  const tag = links.find(link=>/\brel=["']stylesheet["']/i.test(link) && /\bhref=["']styles\.css(?:\?[^"']*)?["']/i.test(link));
+  assert.ok(tag, 'Expected a local stylesheet link in index.html');
+  const href = tag.match(/\bhref=["']([^"']+)["']/i)[1];
+  const url = new URL(href,'http://localhost/');
+  assert.equal(url.pathname,'/styles.css');
+  assert.ok(url.searchParams.get('v'), 'Stylesheet must have a cache-busting version');
+  return href;
+}
+
 const assets = ["hero.png","vision.png","strategist.png","executor.png","guardian.png","arena.png","neural.png","training.png","combat.png","strategy.png","reactor.webp","globe.webp","trophy.webp"];
 test('all premium originals exist and have valid image signatures', async () => {
   for (const name of assets) {
@@ -59,9 +72,16 @@ test('HTTP server serves the exact uploaded artwork and versioned stylesheet', a
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
   try {
     const origin='http://127.0.0.1:'+server.address().port;
-    const cssResponse=await fetch(origin+'/styles.css?v=command-original-v2');
+    const pageResponse=await fetch(origin+'/');
+    assert.equal(pageResponse.status,200);
+    const page=await pageResponse.text();
+    const href=stylesheetHref(page);
+    const cssResponse=await fetch(new URL(href,origin+'/'));
     assert.equal(cssResponse.status,200);
-    assert.ok((await cssResponse.text()).includes('img/premium/command-center.webp?v=bdd693fb'));
+    const servedCss=await cssResponse.text();
+    assert.match(cssResponse.headers.get('content-type'),/^text\/css/);
+    assert.equal(servedCss,await readFile(new URL('styles.css',root),'utf8'));
+    assert.ok(servedCss.includes('img/premium/command-center.webp?v=bdd693fb'));
     const imageResponse=await fetch(origin+'/img/premium/command-center.webp?v=bdd693fb');
     assert.equal(imageResponse.status,200);
     assert.equal(imageResponse.headers.get('content-type'),'image/webp');
@@ -88,7 +108,7 @@ test('command center and sidebar are built from original artwork and CSS, not mo
     assert.ok(!html.includes('assets/command/'+name),name);
     assert.ok(!css.includes('assets/command/'+name),name);
   }
-  assert.ok(html.includes('styles.css?v=command-original-v2'));
+  stylesheetHref(html);
   assert.ok(css.includes('88% auto no-repeat'));
   assert.ok(css.includes('.launch-console::before'));
   assert.ok(css.includes('.launch-console::after'));
