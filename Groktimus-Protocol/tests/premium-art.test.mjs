@@ -157,3 +157,35 @@ test('Signal Network, Leaderboard and footer use original assets with no legacy 
   assert.ok(signal.includes('Preview'));
   assert.ok(rank.includes('preview'));
 });
+
+
+test('header exposes full contract, X only, shared wallet, and GTP buy button', async () => {
+  const html=await readFile(new URL('index.html',root),'utf8');
+  const js=await readFile(new URL('app.js',root),'utf8');
+  const header=html.match(/<header class="topbar">[\s\S]*?<\/header>/)[0];
+  assert.ok(header.includes('id="contractAddress"'));
+  assert.ok(header.includes('id="headerConnect"'));
+  assert.ok(!header.includes('data-action="launch"'));
+  assert.ok(!header.includes('top-enter'));
+  assert.ok(html.includes('id="buyGtp"'));
+  assert.ok(!html.includes('data-channel="telegram"'));
+  assert.ok(!html.includes('data-channel="discord"'));
+  assert.ok(js.includes("const channels = { x:"));
+  assert.ok(js.includes("ca.textContent = mint ||"));
+  assert.ok(js.includes("[byId('headerConnect'), byId('rankConnect')]"));
+  assert.ok(js.includes('navigator.clipboard.writeText(mint)'));
+});
+test('mint validation and purchase links never point to a wrong token', async () => {
+  const {validMint,pumpfunUrl}=await import('../public/token.js');
+  const mint='So11111111111111111111111111111111111111112';
+  assert.equal(validMint(mint),true);
+  assert.equal(validMint('eeeerrrttyu6778jjjjjjjj'),false);
+  assert.equal(validMint(''),false);
+  assert.equal(validMint('0'.repeat(44)),false);
+  assert.equal(validMint('z'.repeat(44)),false);
+  assert.equal(pumpfunUrl(''),null);
+  assert.equal(pumpfunUrl(mint),'https://pump.fun/coin/'+mint);
+  assert.equal(pumpfunUrl(mint,'https://pump.fun/coin/'+mint), 'https://pump.fun/coin/'+mint);
+  assert.equal(pumpfunUrl(mint,'https://pump.fun/coin/11111111111111111111111111111111'),null);
+  assert.equal(pumpfunUrl(mint,'https://example.com/coin/'+mint),null);
+});

@@ -1,4 +1,5 @@
 import { config } from './config.js';
+import { validMint, pumpfunUrl } from './token.js?v=1';
 
 const byId = id => document.getElementById(id);
 // Original premium artwork, not the low-resolution command-center crops.
@@ -67,10 +68,7 @@ const tiers = [
   ['II', 'Enhanced Staking', '#f76b71', ['Higher Rewards', 'Arena Priority', 'Early Features Access']],
   ['III', 'Elite Staking', '#45e6e9', ['Maximum Rewards', 'Exclusive Events', 'Governance Access']]
 ];
-const channels = {
-  x: ['X', 'x'], telegram: ['Telegram', 'telegram'], discord: ['Discord', 'discord'],
-  youtube: ['YouTube', 'youtube'], pumpfun: ['Pump.fun', 'network']
-};
+const channels = { x: ['X (Twitter)', 'x'] };
 const states = { standby: 'Awaiting activation', live: 'Genesis event activated', online: 'Protocol online' };
 const status = states[config.launchStatus] || states.standby;
 const objectives = ['Perception', 'Strategy', 'Execution', 'Risk assessment'];
@@ -343,18 +341,39 @@ document.querySelectorAll('[data-channel]').forEach(original => {
   original.replaceWith(control);
 });
 
+// Header shows the complete mint. Invalid or absent configuration is never advertised as a CA.
+const mint = validMint(config.mint) ? config.mint : '';
+const buyUrl = pumpfunUrl(mint, config.pumpfun);
 byId('ticker').textContent = '$' + config.ticker;
-byId('contract').addEventListener('click', () => {
-  if (!config.mint) {
-    openDialog('Protocol token', '$' + config.ticker + ' · Solana', 'The token mint will appear here when the contract is configured.', external('Pump.fun', config.pumpfun));
-    return;
+const ca = byId('contractAddress');
+const contractButton = byId('contract');
+ca.textContent = mint || 'Awaiting token launch';
+contractButton.title = mint ? 'Copy complete CA: ' + mint : 'Token contract not configured';
+contractButton.setAttribute('aria-label', mint ? 'Copy token contract address ' + mint : 'Token contract not configured');
+contractButton.addEventListener('click', async () => {
+  if (!mint) { openDialog('Protocol token', 'The official Solana mint is not configured yet.'); return; }
+  try {
+    await navigator.clipboard.writeText(mint);
+    notify('Contract address copied.');
+  } catch {
+    const field = make('input','ca-manual');
+    field.value = mint;
+    field.readOnly = true;
+    field.setAttribute('aria-label','Complete token address');
+    openDialog('Copy contract address', field, 'Select and copy the address manually.');
+    field.focus(); field.select();
   }
-  const copy = action('Copy token mint', async () => {
-    try { await navigator.clipboard.writeText(config.mint); dialog.close(); notify('Token mint copied.'); }
-    catch { openDialog('Token mint', config.mint, 'Select the address to copy it manually.'); }
-  });
-  openDialog('Protocol token', '$' + config.ticker + ' · Solana', config.mint, copy, external('Pump.fun', config.pumpfun));
 });
+const buyButton = byId('buyGtp');
+if (buyUrl) {
+  const link = external('Buy-in GTP', buyUrl, buyButton.className);
+  link.id = buyButton.id;
+  link.append(icon('arrow'));
+  buyButton.replaceWith(link);
+} else {
+  buyButton.addEventListener('click', () => openDialog('Buy-in GTP',
+    'The official GTP token purchase link is not available yet. Check the project announcement before buying.'));
+}
 
 for (const id of ['sideStatus', 'launchState', 'metricStatus']) byId(id).textContent = status;
 if (config.launchStatus === 'online') byId('mainnetState').replaceChildren(icon('check'));
@@ -376,35 +395,54 @@ const actions = {
 };
 document.querySelectorAll('[data-action]').forEach(control => control.addEventListener('click', actions[control.dataset.action]));
 
-// Read-only Phantom connection. Wallet events refresh the account panel in place.
+// Both wallet controls share the same Phantom session; no transaction signing.
 let address = '';
 let connecting = false;
+let walletRevision = 0;
+const walletButtons = [byId('headerConnect'), byId('rankConnect')];
 const phantom = () => {
   const candidate = window.phantom?.solana || window.solana;
   return candidate?.isPhantom ? candidate : null;
 };
 function renderWallet(key) {
   address = key?.toString() || '';
-  const button = byId('rankConnect');
-  button.replaceChildren(address ? 'Disconnect' : 'Connect Wallet', icon('arrow'));
+  for (const button of walletButtons) {
+    const label = address ? 'Disconnect' : 'Connect Wallet';
+    button.replaceChildren(label, icon('arrow'));
+    button.title = address || 'Connect Phantom Wallet';
+    button.setAttribute('aria-label', address ? 'Disconnect wallet ' + address : 'Connect Wallet');
+  }
   const rank = byId('rankWallet');
-  rank.textContent = address ? address.slice(0, 5) + '…' + address.slice(-4) + ' · Unranked' : 'Connect Wallet to see your ranking';
+  rank.textContent = address ? address.slice(0,5) + '…' + address.slice(-4) + ' · Unranked' : 'Connect Wallet to see your ranking';
   rank.title = address;
 }
-byId('rankConnect').addEventListener('click', async () => {
+async function toggleWallet() {
   if (connecting) return;
   const wallet = phantom();
-  if (!wallet) { openDialog('Connect Phantom', 'Open this site in the Phantom browser or install the wallet extension.', external('Get Phantom', 'https://phantom.com/download')); return; }
+  if (!wallet) {
+    openDialog('Connect Phantom', 'Open this site in the Phantom browser or install the wallet extension.', external('Get Phantom','https://phantom.com/download'));
+    return;
+  }
   connecting = true;
+  walletRevision++;
+  walletButtons.forEach(button => { button.disabled = true; button.setAttribute('aria-busy','true'); });
   try {
     if (address) { await wallet.disconnect(); renderWallet(null); }
-    else { const result = await wallet.connect(); renderWallet(result.publicKey); }
-  } catch (error) { notify(error?.code === 4001 ? 'Connection cancelled.' : 'Wallet connection failed. Please try again.'); }
-  finally { connecting = false; }
-});
+    else { const result = await wallet.connect(); renderWallet(result.publicKey || wallet.publicKey); }
+  } catch (error) {
+    notify(error?.code === 4001 ? 'Connection cancelled.' : 'Wallet connection failed. Please try again.');
+  } finally {
+    connecting = false;
+    walletButtons.forEach(button => { button.disabled = false; button.removeAttribute('aria-busy'); });
+  }
+}
+walletButtons.forEach(button => button.addEventListener('click',toggleWallet));
 const trustedWallet = phantom();
 if (trustedWallet) {
-  trustedWallet.on?.('accountChanged', renderWallet);
-  trustedWallet.on?.('disconnect', () => renderWallet(null));
-  trustedWallet.connect({ onlyIfTrusted: true }).then(result => renderWallet(result.publicKey)).catch(() => {});
+  trustedWallet.on?.('accountChanged', key => { walletRevision++; renderWallet(key); });
+  trustedWallet.on?.('disconnect', () => { walletRevision++; renderWallet(null); });
+  const revision = walletRevision;
+  trustedWallet.connect({ onlyIfTrusted:true }).then(result => {
+    if (revision === walletRevision && !connecting) renderWallet(result.publicKey);
+  }).catch(() => {});
 }

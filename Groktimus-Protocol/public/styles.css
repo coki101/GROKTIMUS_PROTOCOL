@@ -496,3 +496,33 @@ dialog::backdrop { background: #02070bc9; backdrop-filter: blur(3px); }
   #leaderboard .score-table table { min-width:310px; }
   #leaderboard .score-table { max-width:100%; }
 }
+
+
+/* Header: full contract, single official social channel and shared wallet control. */
+.topbar { gap:1.05rem; }
+.topbar .brand { flex:0 1 24.5rem; min-width:0; }
+.topbar .brand-art { width:100%; }
+.topbar .token-ca { flex:1 1 25rem; min-width:0; margin:0; height:2.9rem; border-radius:.55rem; padding:.3rem .8rem; gap:.65rem; text-align:left; }
+.ca-copy { display:grid; gap:.13rem; min-width:0; flex:1; }
+.ca-label { color:#b8cbd3; font:600 .65rem/1.1 var(--display); letter-spacing:.075em; white-space:nowrap; }
+.ca-label strong { margin:0; color:#f5f9fb; font-size:.75rem; }
+.ca-address { display:block; font:500 .77rem/1.2 ui-monospace,Consolas,monospace; color:#e4f2f6; overflow-wrap:anywhere; white-space:normal; user-select:text; }
+.topbar .token-ca .ca-copy-icon { display:block; flex:none; width:1.2rem; height:1.2rem; color:#89dcea; }
+.topbar .header-socials { margin:0; gap:0; flex:none; }
+.topbar .header-wallet { flex:0 0 auto; min-width:12rem; height:2.85rem; }
+.header-wallet:disabled,#rankConnect:disabled { opacity:.65; cursor:wait; }
+.ca-manual { width:100%; min-width:0; background:#0b141a; color:#e4f2f6; border:1px solid #536e7c; border-radius:4px; padding:8px; font:12px ui-monospace,monospace; }
+@media (max-width:760px) {
+  .topbar { height:auto; min-height:82px; display:grid; grid-template-columns:32px minmax(0,1fr) 28px auto; gap:6px; padding:8px 10px; }
+  .topbar .menu { grid-column:1; grid-row:1; }
+  .topbar .brand { grid-column:2; grid-row:1; min-width:0; }
+  .topbar .brand-art { width:min(100%,230px); }
+  .topbar .header-socials { display:flex; grid-column:3; grid-row:1; justify-content:center; }
+  .topbar .header-socials .icon { width:20px; height:20px; }
+  .topbar .header-wallet { grid-column:4; grid-row:1; min-width:0; height:32px; padding:0 8px; gap:3px; font-size:11px; }
+  .topbar .token-ca { grid-column:1/-1; grid-row:2; width:100%; min-height:34px; height:auto; padding:5px 8px; }
+  .ca-label { font-size:9px; }
+  .ca-label strong { font-size:10px; }
+  .ca-address { font-size:11px; }
+  .topbar .token-ca .ca-copy-icon { width:15px; height:15px; }
+}
