@@ -191,27 +191,19 @@ test('mint validation and purchase links never point to a wrong token', async ()
 });
 
 
-test('contract header is isolated from legacy token styles and uses readable pixel sizes', async () => {
+
+test('contract header uses the dashboard scale and keeps the full mint visible', async () => {
   const html=await readFile(new URL('index.html',root),'utf8');
-  const css=await readFile(new URL('header.css',root),'utf8');
+  const css=await readFile(new URL('styles.css',root),'utf8');
   assert.match(html,/class="contract-card" id="contract"/);
-  assert.match(html,/href="header\.css\?v=[^"]+"/);
+  assert.ok(!html.includes('href="header.css'));
   const rule=css.match(/#contract #contractAddress\s*\{[^}]+\}/)?.[0];
   assert.ok(rule);
-  assert.match(rule,/font-size:24px/);
+  assert.match(rule,/font-size:1\.25rem/);
   assert.match(rule,/font-weight:700/);
   assert.match(rule,/overflow-wrap:anywhere/);
   assert.match(rule,/white-space:normal/);
   assert.ok(css.includes('#contract #contractAddress { font-size:18px; }'));
-  const {createServer}=await import('../server.mjs');
-  const server=createServer();
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  try {
-    const origin='http://127.0.0.1:'+server.address().port;
-    const href=html.match(/href="(header\.css\?v=[^"]+)"/)[1];
-    const response=await fetch(new URL(href,origin+'/'));
-    assert.equal(response.status,200);
-    assert.match(response.headers.get('content-type'),/^text\/css/);
-    assert.equal(await response.text(),css);
-  } finally { await new Promise(resolve=>server.close(resolve)); }
+  assert.ok(css.includes('.dashboard > .topbar { display:grid;'));
+  stylesheetHref(html);
 });

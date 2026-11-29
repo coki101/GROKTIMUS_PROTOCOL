@@ -498,3 +498,41 @@ dialog::backdrop { background: #02070bc9; backdrop-filter: blur(3px); }
 }
 
 
+
+
+/* Header uses the same responsive scale as the rest of the dashboard.
+   The address is never ellipsized or compressed by a transform. */
+@media (min-width:761px) {
+  .dashboard { grid-template-rows:minmax(4.1rem,auto) auto auto; }
+}
+.dashboard > .topbar { display:grid; grid-template-columns:minmax(0,21rem) minmax(0,1fr) 2.5rem auto; align-items:center; gap:1.05rem; height:auto; min-height:4.1rem; padding:.45rem 1rem .45rem 1.35rem; }
+.dashboard > .topbar > .brand { display:block; min-width:0; }
+.dashboard > .topbar > .brand .brand-art { display:block; width:100%; height:auto; max-width:21rem; }
+.dashboard > .topbar > #contract { appearance:none; display:grid; grid-template-columns:minmax(0,1fr) 1.4rem; align-items:center; gap:.65rem; width:100%; min-width:0; min-height:3.1rem; height:auto; margin:0; padding:.38rem .8rem; border:1px solid #547482; border-radius:.45rem; background:linear-gradient(160deg,#192831,#0a1219 70%); color:#f1f8fb; text-align:left; box-shadow:inset 0 1px 0 #9ed5e41a; }
+#contract:hover { border-color:#70dce8; }
+#contract .ca-copy { display:grid; gap:.16rem; min-width:0; }
+#contract .ca-label { display:block; font-family:var(--display); font-size:.72rem; font-weight:600; line-height:1.15; letter-spacing:.045em; color:#a9c5d0; }
+#contract #ticker { font-family:var(--display); font-size:.76rem; font-weight:700; color:#eef6fa; }
+#contract #contractAddress { display:block; width:100%; min-width:0; font-family:Consolas,"Liberation Mono",monospace; font-size:1.25rem; font-weight:700; line-height:1.2; letter-spacing:0; color:#f4f9fc; white-space:normal; overflow-wrap:anywhere; word-break:normal; user-select:text; }
+#contract .ca-copy-icon { display:block; width:1.2rem; height:1.2rem; color:#79dbe5; }
+.dashboard > .topbar > .header-socials { display:flex; justify-content:center; margin:0; gap:0; }
+.dashboard > .topbar > .header-socials a,.dashboard > .topbar > .header-socials button { width:2.4rem; height:2.7rem; }
+.dashboard > .topbar > .header-socials .icon { width:1.65rem; height:1.65rem; }
+.dashboard > .topbar > #headerConnect { min-width:9.6rem; min-height:2.9rem; height:auto; padding:.45rem .8rem; font:700 1.08rem/1.2 var(--display); gap:.55rem; }
+#headerConnect:disabled,#rankConnect:disabled { opacity:.65; cursor:wait; }
+.ca-manual { width:100%; min-width:0; background:#0b141a; color:#e4f2f6; border:1px solid #536e7c; border-radius:4px; padding:8px; font:14px monospace; }
+@media (max-width:760px) {
+  .dashboard > .topbar { grid-template-columns:30px minmax(0,1fr) 28px auto; gap:8px; padding:9px 10px; min-height:0; }
+  .dashboard > .topbar > .menu { grid-area:1/1; width:30px; }
+  .dashboard > .topbar > .brand { grid-area:1/2; }
+  .dashboard > .topbar > .brand .brand-art { width:100%; max-width:230px; }
+  .dashboard > .topbar > .header-socials { grid-area:1/3; }
+  .dashboard > .topbar > .header-socials a,.dashboard > .topbar > .header-socials button { width:28px; height:32px; }
+  .dashboard > .topbar > .header-socials .icon { width:20px; height:20px; }
+  .dashboard > .topbar > #headerConnect { grid-area:1/4; min-width:0; min-height:34px; font-size:12px; padding:6px 9px; gap:4px; }
+  .dashboard > .topbar > #contract { grid-area:2/1/3/-1; padding:8px 10px; min-height:54px; grid-template-columns:minmax(0,1fr) 20px; gap:8px; }
+  #contract #contractAddress { font-size:18px; }
+  #contract .ca-label { font-size:11px; }
+  #contract #ticker { font-size:12px; }
+  #contract .ca-copy-icon { width:20px; height:20px; }
+}
