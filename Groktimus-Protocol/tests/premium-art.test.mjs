@@ -34,31 +34,37 @@ test('generated variants, when present, are valid and include 4K long-edge expor
   }
 });
 
-test('command center uses only its original artwork without duplicate humanoid overlays', async () => {
+
+test('Command Center loads the uploaded 4K artwork directly, without old artwork or avatar overlays', async () => {
   const html = await readFile(new URL('index.html',root),'utf8');
   const css = await readFile(new URL('styles.css',root),'utf8');
+  const js = await readFile(new URL('app.js',root),'utf8');
   const hero = html.match(/<section id="home"[\s\S]*?<\/section>/)?.[0];
+  const asset = 'img/premium/command-center.webp?v=bdd693fb';
   assert.ok(hero);
   assert.ok(!hero.includes('img/premium/hero.png'));
   assert.ok(!hero.includes('hero-visual'));
   assert.ok(!css.includes('.hero-visual'));
-  assert.ok(html.includes('href="assets/command/command-center.webp" as="image"'));
-  assert.equal((css.match(/url\("assets\/command\/command-center\.webp"\)/g)||[]).length,1);
-  const data = await readFile(new URL('assets/command/command-center.webp',root));
+  assert.ok(!css.includes('assets/command/command-center.webp'));
+  assert.ok(!js.includes('command-art-ready'));
+  assert.ok(html.includes('href="'+asset+'" as="image"'));
+  assert.ok(css.includes('url("'+asset+'")'));
+  const data = await readFile(new URL('img/premium/command-center.webp',root));
   assert.equal(data.subarray(8,12).toString(),'WEBP');
+  assert.ok(data.length > 1000000, 'Expected uploaded premium artwork');
 });
-
-test('panoramic hero uses a single responsive background and has valid generated exports', async () => {
-  const css = await readFile(new URL('styles.css',root),'utf8');
-  const js = await readFile(new URL('app.js',root),'utf8');
-  assert.ok(css.includes('.hero.command-art-ready { background-image: var(--command-center-art); }'));
-  assert.ok(js.includes("manifest['command-center']"));
-  assert.ok(js.includes("commandCenter.style.setProperty('--command-center-art'"));
-  let manifest;
-  try { manifest=JSON.parse(await readFile(new URL('img/premium/manifest.json',root),'utf8')); }
-  catch(e) { if(e.code==='ENOENT') return; throw e; }
-  // Empty manifest is the documented fallback when the optional encoder is unavailable.
-  if (!Object.keys(manifest).length) return;
-  assert.ok(manifest['command-center'].some(v=>v.width===3840));
-  assert.ok(manifest['command-center'].some(v=>v.width===1920));
+test('HTTP server serves the exact uploaded artwork and versioned stylesheet', async () => {
+  const {createServer} = await import('../server.mjs');
+  const server = createServer();
+  await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+  try {
+    const origin='http://127.0.0.1:'+server.address().port;
+    const cssResponse=await fetch(origin+'/styles.css?v=hero-bdd693fb');
+    assert.equal(cssResponse.status,200);
+    assert.ok((await cssResponse.text()).includes('img/premium/command-center.webp?v=bdd693fb'));
+    const imageResponse=await fetch(origin+'/img/premium/command-center.webp?v=bdd693fb');
+    assert.equal(imageResponse.status,200);
+    assert.equal(imageResponse.headers.get('content-type'),'image/webp');
+    assert.deepEqual(Buffer.from(await imageResponse.arrayBuffer()),await readFile(new URL('img/premium/command-center.webp',root)));
+  } finally { await new Promise(resolve=>server.close(resolve)); }
 });

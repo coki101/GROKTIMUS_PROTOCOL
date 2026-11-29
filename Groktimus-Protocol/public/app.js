@@ -38,34 +38,7 @@ function enhanceArtwork(img) {
 }
 document.querySelectorAll('img[src^="img/premium/"]').forEach(enhanceArtwork);
 
-// Command Center is ONE composite image; never mount a separate avatar over it.
-// Decode the selected asset before changing the background to avoid blank frames.
-const commandCenter = byId('home');
-artManifest.then(manifest => {
-  const variants = manifest['command-center'];
-  if (!commandCenter || !Array.isArray(variants) || !variants.length) return;
-  const ordered = [...variants].filter(v => Number.isFinite(v.width) && /^img\/premium\/generated\/command-center-(web|4k)\.webp$/.test(v.url)).sort((a,b) => a.width-b.width);
-  if (!ordered.length) return;
-  let activeUrl = '';
-  let requestId = 0;
-  function refreshCommandArtwork() {
-    const wanted = commandCenter.clientWidth * Math.min(window.devicePixelRatio || 1, 2);
-    const chosen = ordered.find(v => v.width >= wanted) || ordered.at(-1);
-    if (chosen.url === activeUrl) return;
-    const generation = ++requestId;
-    const image = new Image();
-    image.onload = () => {
-      if (generation !== requestId) return;
-      commandCenter.style.setProperty('--command-center-art', `url("${chosen.url}")`);
-      commandCenter.classList.add('command-art-ready');
-      activeUrl = chosen.url;
-    };
-    image.src = chosen.url;
-  }
-  refreshCommandArtwork();
-  if ('ResizeObserver' in window) new ResizeObserver(refreshCommandArtwork).observe(commandCenter);
-  else window.addEventListener('resize', refreshCommandArtwork, { passive: true });
-});
+// The Command Center background is loaded directly by CSS, without JavaScript.
 const sections = [
   ['home', 'home', 'Command Center'], ['agents', 'brain', 'AI Agents'],
   ['arena', 'swords', 'The Arena'], ['lab', 'nodes', 'Neural Lab'],

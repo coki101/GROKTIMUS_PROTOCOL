@@ -73,7 +73,7 @@ section { scroll-margin-block-start: .5rem; }
 .top-enter { min-width: 11.2rem; }
 .header-launch { min-width: 9.35rem; }
 
-.hero { height: 32.5rem; position: relative; isolation: isolate; overflow: hidden; background: #0c1418 url("assets/command/command-center.webp") center / 100% 100% no-repeat; border-bottom: 1px solid #445a65; }
+.hero { height: 32.5rem; position: relative; isolation: isolate; overflow: hidden; background: #0c1418 url("img/premium/command-center.webp?v=bdd693fb") center top / cover no-repeat; border-bottom: 1px solid #445a65; }
 .hero-copy { position: absolute; inset: 0 auto 0 0; width: 36rem; }
 .kicker { position: absolute; top: 1.37rem; left: 2.5rem; display: flex; align-items: center; gap: .75rem; font: 600 .95rem var(--display); letter-spacing: .07em; text-transform: uppercase; color: #d2e2ea; }
 .kicker .slashes { height: .72rem; }
@@ -411,5 +411,11 @@ dialog::backdrop { background: #02070bc9; backdrop-filter: blur(3px); }
 }
 
 
-/* Only the single background changes; all typography, controls and layout stay intact. */
-.hero.command-art-ready { background-image: var(--command-center-art); }
+
+/* Command Center: protect the copy without placing any second robot over the artwork. */
+@media (min-width:761px) {
+  .hero::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(90deg,rgba(8,14,19,.88) 0%,rgba(8,14,19,.65) 28%,rgba(8,14,19,.12) 48%,transparent 62%); }
+}
+@media (max-width:760px) {
+  .hero { background-position:65% top; background-size:auto 330px; }
+}
