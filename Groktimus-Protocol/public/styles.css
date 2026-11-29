@@ -521,6 +521,7 @@ dialog::backdrop { background: #02070bc9; backdrop-filter: blur(3px); }
   .topbar .header-socials .icon { width:20px; height:20px; }
   .topbar .header-wallet { grid-column:4; grid-row:1; min-width:0; height:32px; padding:0 8px; gap:3px; font-size:11px; }
   .topbar .token-ca { grid-column:1/-1; grid-row:2; width:100%; min-height:34px; height:auto; padding:5px 8px; }
+  .topbar .token-ca > .ca-copy { display:grid; }
   .ca-label { font-size:9px; }
   .ca-label strong { font-size:10px; }
   .ca-address { font-size:11px; }
