@@ -59,7 +59,7 @@ test('HTTP server serves the exact uploaded artwork and versioned stylesheet', a
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
   try {
     const origin='http://127.0.0.1:'+server.address().port;
-    const cssResponse=await fetch(origin+'/styles.css?v=hero-bdd693fb');
+    const cssResponse=await fetch(origin+'/styles.css?v=command-original-v2');
     assert.equal(cssResponse.status,200);
     assert.ok((await cssResponse.text()).includes('img/premium/command-center.webp?v=bdd693fb'));
     const imageResponse=await fetch(origin+'/img/premium/command-center.webp?v=bdd693fb');
@@ -79,4 +79,20 @@ test('brand and hero title are standalone vector assets, not raster crops', asyn
     assert.ok(svg.includes('viewBox='));
     assert.ok(!svg.includes('<image'));
   }
+});
+
+test('command center and sidebar are built from original artwork and CSS, not mockup crops', async () => {
+  const html=await readFile(new URL('index.html',root),'utf8');
+  const css=await readFile(new URL('styles.css',root),'utf8');
+  for(const name of ['console.webp','sidebar-city.webp','wordmark.webp','brand.webp','emblem.webp']) {
+    assert.ok(!html.includes('assets/command/'+name),name);
+    assert.ok(!css.includes('assets/command/'+name),name);
+  }
+  assert.ok(html.includes('styles.css?v=command-original-v2'));
+  assert.ok(css.includes('88% auto no-repeat'));
+  assert.ok(css.includes('.launch-console::before'));
+  assert.ok(css.includes('.launch-console::after'));
+  const rail=await readFile(new URL('assets/command/rail-original.svg',root),'utf8');
+  assert.ok(rail.startsWith('<svg '));
+  assert.ok(!rail.includes('<image'));
 });

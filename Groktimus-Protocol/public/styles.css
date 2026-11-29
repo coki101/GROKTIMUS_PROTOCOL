@@ -57,7 +57,7 @@ section { scroll-margin-block-start: .5rem; }
 .rail-status small i { display: inline-block; width: .23rem; height: .23rem; background: #51eabb; border-radius: 50%; vertical-align: middle; }
 .rail-status strong { display: block; position: relative; margin-top: .55rem; padding-left: 1.35rem; font-size: .98rem; line-height: 1.16; color: var(--red); }
 .rail-status strong::before { content: "◉"; position: absolute; left: 0; font-size: 1.25rem; }
-.rail-city { flex: 1; background: #0a1219 url("assets/command/sidebar-city.webp") center / 100% 100% no-repeat; }
+.rail-city { flex: 1; background: #0a1219 url("assets/command/rail-original.svg") center top / 100% auto repeat-y; }
 .topbar { grid-area: 1 / 2 / 2 / 3; display: flex; align-items: center; gap: 1.25rem; padding: 0 .9rem 0 1.55rem; border-bottom: 1px solid #566973; background: linear-gradient(110deg,#040709,#101518 52%,#07090a); }
 .brand-art { width: 24.5rem; height: auto; }
 .token { display: inline-flex; align-items: center; gap: .28rem; padding: 0 .85rem; margin-left: 1.6rem; height: 2.62rem; min-width: 12.25rem; border: 1px solid #596974; border-radius: 2rem; background: linear-gradient(#182024,#090d10); font-size: .81rem; }
@@ -73,7 +73,7 @@ section { scroll-margin-block-start: .5rem; }
 .top-enter { min-width: 11.2rem; }
 .header-launch { min-width: 9.35rem; }
 
-.hero { height: 32.5rem; position: relative; isolation: isolate; overflow: hidden; background: #0c1418 url("img/premium/command-center.webp?v=bdd693fb") center top / cover no-repeat; border-bottom: 1px solid #445a65; }
+.hero { height: 32.5rem; position: relative; isolation: isolate; overflow: hidden; background: #0b1118 url("img/premium/command-center.webp?v=bdd693fb") left top / 88% auto no-repeat; border-bottom: 1px solid #445a65; }
 .hero-copy { position: absolute; inset: 0 auto 0 0; width: 36rem; }
 .kicker { position: absolute; top: 1.37rem; left: 2.5rem; display: flex; align-items: center; gap: .75rem; font: 600 .95rem var(--display); letter-spacing: .07em; text-transform: uppercase; color: #d2e2ea; }
 .kicker .slashes { height: .72rem; }
@@ -89,7 +89,7 @@ section { scroll-margin-block-start: .5rem; }
 .actions .btn { height: 3rem; min-width: 15.4rem; font-size: 1.31rem; }
 .actions .btn.cyan { min-width: 12.75rem; }
 .actions .icon { width: 1.2rem; }
-.launch-console { position: absolute; top: 2.2rem; right: .7rem; width: 17.9rem; height: 21.3rem; background: url("assets/command/console.webp") center / 100% 100% no-repeat; padding: 1.35rem 1.87rem 1.2rem 2.02rem; }
+.launch-console { position: absolute; top: 2.2rem; right: .7rem; width: 17.9rem; height: 21.3rem; background: linear-gradient(145deg,#10232c,#091319 48%,#0b161b); padding: 1.35rem 1.87rem 1.2rem 2.02rem; }
 .launch-console h2, .instrument h3 { text-transform: uppercase; font: 650 1.16rem/1.1 var(--display); }
 .launch-state { display: flex; align-items: center; gap: .8rem; margin: .33rem -.15rem .42rem; padding: .63rem .35rem .78rem; min-height: 4.98rem; border-block: 1px solid #614044; background: radial-gradient(ellipse,#4f1519aa,transparent 78%); }
 .launch-state strong { font: 700 1.45rem/1.04 Arial, sans-serif; color: #ff6968; text-transform: uppercase; text-shadow: 0 0 .4rem #ff333a55; }
@@ -412,14 +412,43 @@ dialog::backdrop { background: #02070bc9; backdrop-filter: blur(3px); }
 
 
 
-/* Command Center: protect the copy without placing any second robot over the artwork. */
-@media (min-width:761px) {
-  .hero::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(90deg,rgba(8,14,19,.88) 0%,rgba(8,14,19,.65) 28%,rgba(8,14,19,.12) 48%,transparent 62%); }
-}
-@media (max-width:760px) {
-  .hero { background-position:65% top; background-size:auto 330px; }
-}
-
 /* Native vector brand assets: no stretched screenshot crops. */
 .emblem img { object-fit: contain; }
 .hero h1 img, .brand-art { display:block; height:auto; }
+
+/* COMMAND CENTER — original artwork and code-drawn UI, never screenshot fragments.
+   A single panoramic render, one humanoid. All panels and controls are real HTML. */
+.hero { isolation:isolate; border-bottom:1px solid #576d78; }
+.hero::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(90deg,#080e14ed 0%,#080e14c7 24%,#080e145c 39%,transparent 55%,transparent 76%,#0b1118a8 86%,#0b1118 100%),linear-gradient(0deg,#070e13d9,transparent 23%); }
+.hero-copy { z-index:1; }
+.hero h1 { width:29rem; top:3.3rem; }
+.hero-description { width:31.3rem; }
+.hero-description p { text-shadow:0 1px 5px #000; }
+.subtitle { text-shadow:0 1px 4px #000; }
+.launch-console { z-index:2; isolation:isolate; border:0; border-radius:0; background:none; padding:1.35rem 1.65rem 1.2rem 1.7rem; filter:drop-shadow(0 0 .45rem #3ba5c455); }
+.launch-console::before,.launch-console::after { content:""; position:absolute; pointer-events:none; clip-path:polygon(.85rem 0,calc(100% - .85rem) 0,100% .85rem,100% calc(100% - .85rem),calc(100% - .85rem) 100%,.85rem 100%,0 calc(100% - .85rem),0 .85rem); }
+.launch-console::before { inset:0; z-index:-2; background:linear-gradient(125deg,#d1f6fc 0%,#476c7b 11%,#16323f 28%,#4bb7d1 47%,#223b47 66%,#89e8fd 86%,#294955 100%); }
+.launch-console::after { inset:.15rem; z-index:-1; background:linear-gradient(150deg,#203640,#0b171e 18%,#091116 63%,#152b35); box-shadow:inset 0 0 0 .3rem #142630,inset 0 0 1.1rem #2a687c; }
+.launch-console h2 { letter-spacing:.03em; }
+.launch-state { border-block:1px solid #754047; background:radial-gradient(ellipse at 23% 50%,#68202065,transparent 72%); }
+.metrics { z-index:2; border:1px solid #608491; background:linear-gradient(180deg,#233842e8,#101c24f2 25%,#09131be8 77%,#1d303add); box-shadow:inset 0 1px 0 #c6f4ff40,inset 0 -.16rem .4rem #60c6df1f,0 0 .6rem #0008; }
+.metrics .icon { color:#d5e7ee; filter:drop-shadow(0 0 .16rem #65cde655); }
+.hero .actions .btn { border-radius:.44rem; }
+.hero .actions .primary { background:linear-gradient(#ba3436,#7b0e16 35%,#4d070d 72%,#911e24); box-shadow:inset 0 1px 0 #ffcece88,inset 0 0 .42rem #ff3b48,0 0 .75rem #ff333b77; }
+.hero .actions .cyan { background:linear-gradient(#20353f,#0a171f 55%,#102631); box-shadow:inset 0 0 .45rem #3ac3dc46,0 0 .55rem #39bddc4a; }
+.topbar .brand { min-width:0; flex-shrink:0; }
+.brand-art { max-width:100%; }
+.emblem img { width:100%; height:100%; object-fit:contain; }
+@media (min-width:761px) {
+  .hero { background-position:0 0; background-size:88% auto; }
+}
+@media (max-width:760px) {
+  .hero { background-position:68% top; background-size:auto 330px; }
+  .hero::before { background:linear-gradient(90deg,#080e13e8 0%,#080e13bf 30%,#080e1350 56%,transparent 85%),linear-gradient(0deg,#0b1318 0%,#0b1318 22%,transparent 78%); }
+  .hero-copy { width:min(100%,355px); }
+  .hero h1 { width:min(245px,100%); }
+  .hero-description { width:100%; }
+  .hero .actions { flex-wrap:wrap; }
+  .launch-console { padding:12px 14px; }
+  .topbar .brand { flex-shrink:1; }
+}
