@@ -396,12 +396,6 @@ dialog::backdrop { background: #02070bc9; backdrop-filter: blur(3px); }
 
 
 /* Premium artwork: preserve the dashboard's existing grid, typography and controls. */
-.hero { background: #0c1418; }
-.hero-visual { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 68% 34%,#9d25344f 0%,transparent 55%),#0b1218; }
-.hero-visual::before { content:""; position:absolute; inset:-12px; background:url("assets/command/command-center.webp") center / cover no-repeat; filter:blur(13px); opacity:.52; }
-.hero-visual::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#0b1118 0%,#0b1118e8 27%,transparent 57%,#08101635 100%),linear-gradient(0deg,#0b1118 0%,transparent 24%); }
-.hero-visual img { position:absolute; top:-1%; right:15%; width:51%; height:auto; max-width:none; z-index:1; filter:drop-shadow(0 0 1.2rem #f42a3c35); }
-.hero-copy, .launch-console, .metrics { z-index:2; }
 .agent-art { object-fit:cover; object-position:50% 0%; background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--accent) 17%,#101b25),#080f15 80%); }
 .modal-content .agent-preview { object-fit:contain; object-position:center; background:radial-gradient(ellipse,#1c303c,#091017); }
 .scene { background:radial-gradient(ellipse at 50% 45%,#29404c,#0a1219 75%); }
@@ -413,10 +407,5 @@ dialog::backdrop { background: #02070bc9; backdrop-filter: blur(3px); }
 .signal-grid > .scene::before, .rank-grid > .scene::before { content:""; position:absolute; inset:0; z-index:-1; background:url("img/premium/hero.png") 0 4% / 54% auto no-repeat; opacity:.9; }
 .signal-grid > .scene img, .rank-grid > .scene img { width:68%; margin-left:32%; }
 @media (max-width:760px) {
-  .hero { background:#0b1318; }
-  .hero-visual { height:330px; }
-  .hero-visual img { right:-15%; top:1%; width:76%; }
-  .hero-visual::after { background:linear-gradient(90deg,#080e13 0%,#080e13d9 24%,transparent 75%),linear-gradient(0deg,#0b1318,transparent 28%); }
-  .hero::before { z-index:-1; }
   .agent-art { object-position:50% 0%; }
 }

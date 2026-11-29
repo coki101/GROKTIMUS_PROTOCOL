@@ -33,3 +33,17 @@ test('generated variants, when present, are valid and include 4K long-edge expor
     }
   }
 });
+
+test('command center uses only its original artwork without duplicate humanoid overlays', async () => {
+  const html = await readFile(new URL('index.html',root),'utf8');
+  const css = await readFile(new URL('styles.css',root),'utf8');
+  const hero = html.match(/<section id="home"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(hero);
+  assert.ok(!hero.includes('img/premium/hero.png'));
+  assert.ok(!hero.includes('hero-visual'));
+  assert.ok(!css.includes('.hero-visual'));
+  assert.ok(html.includes('href="assets/command/command-center.webp" as="image"'));
+  assert.equal((css.match(/url\("assets\/command\/command-center\.webp"\)/g)||[]).length,1);
+  const data = await readFile(new URL('assets/command/command-center.webp',root));
+  assert.equal(data.subarray(8,12).toString(),'WEBP');
+});
