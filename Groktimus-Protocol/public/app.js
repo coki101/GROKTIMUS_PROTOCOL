@@ -1,7 +1,42 @@
 import { config } from './config.js';
 
 const byId = id => document.getElementById(id);
-const art = name => `assets/command/${name}.webp`;
+// Original premium artwork, not the low-resolution command-center crops.
+const premiumArt = {
+  "hero": "img/premium/hero.png",
+  "vision": "img/premium/vision.png",
+  "strategist": "img/premium/strategist.png",
+  "executor": "img/premium/executor.png",
+  "guardian": "img/premium/guardian.png",
+  "arena": "img/premium/arena.png",
+  "neural": "img/premium/neural.png",
+  "training": "img/premium/training.png",
+  "combat": "img/premium/combat.png",
+  "strategy": "img/premium/strategy.png",
+  "reactor": "img/premium/reactor.webp",
+  "globe": "img/premium/globe.webp",
+  "trophy": "img/premium/trophy.webp"
+};
+const art = name => premiumArt[name] || `assets/command/${name}.webp`;
+
+// Render's optional artwork build emits responsive WebP exports.
+// Missing exports never prevent the original images from displaying.
+const artManifest = fetch('img/premium/manifest.json', { cache: 'no-cache' })
+  .then(response => response.ok ? response.json() : {})
+  .catch(() => ({}));
+function enhanceArtwork(img) {
+  const name = img.getAttribute('src')?.match(/^img\/premium\/([^/]+)\.(?:png|webp)$/)?.[1];
+  if (!name) return;
+  img.decoding = 'async';
+  artManifest.then(manifest => {
+    const variants = manifest[name];
+    if (!Array.isArray(variants) || !variants.length) return;
+    img.addEventListener('error', () => { img.removeAttribute('srcset'); img.removeAttribute('sizes'); }, { once: true });
+    img.sizes = img.classList.contains('agent-art') ? '(max-width: 760px) 48vw, 23vw' : '(max-width: 760px) 85vw, 48vw';
+    img.srcset = variants.map(v => `${v.url} ${v.width}w`).join(', ');
+  });
+}
+document.querySelectorAll('img[src^="img/premium/"]').forEach(enhanceArtwork);
 const sections = [
   ['home', 'home', 'Command Center'], ['agents', 'brain', 'AI Agents'],
   ['arena', 'swords', 'The Arena'], ['lab', 'nodes', 'Neural Lab'],
@@ -78,6 +113,8 @@ function picture(name, alt, className) {
   const img = make('img', className);
   img.src = art(name);
   img.alt = alt;
+  if (className === 'agent-art') img.loading = 'lazy';
+  enhanceArtwork(img);
   return img;
 }
 
