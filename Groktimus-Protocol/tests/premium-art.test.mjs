@@ -189,3 +189,14 @@ test('mint validation and purchase links never point to a wrong token', async ()
   assert.equal(pumpfunUrl(mint,'https://pump.fun/coin/11111111111111111111111111111111'),null);
   assert.equal(pumpfunUrl(mint,'https://example.com/coin/'+mint),null);
 });
+
+test('contract address keeps large type and wraps instead of truncating', async () => {
+  const css = await readFile(new URL('styles.css',root),'utf8');
+  const rule = css.match(/\.ca-address\s*\{[^}]+\}/)?.[0];
+  assert.ok(rule);
+  assert.match(rule,/font:700 clamp\(26px,1\.65vw,34px\)/);
+  assert.match(rule,/overflow-wrap:anywhere/);
+  assert.match(rule,/white-space:normal/);
+  assert.ok(!rule.includes('ellipsis'));
+  assert.ok(css.includes('.ca-address { font-size:18px; line-height:1.3; }'));
+});
