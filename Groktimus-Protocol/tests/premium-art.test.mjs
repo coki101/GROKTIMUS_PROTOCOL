@@ -68,3 +68,15 @@ test('HTTP server serves the exact uploaded artwork and versioned stylesheet', a
     assert.deepEqual(Buffer.from(await imageResponse.arrayBuffer()),await readFile(new URL('img/premium/command-center.webp',root)));
   } finally { await new Promise(resolve=>server.close(resolve)); }
 });
+
+test('brand and hero title are standalone vector assets, not raster crops', async () => {
+  const html = await readFile(new URL('index.html',root),'utf8');
+  for(const name of ['brand','emblem','wordmark']) {
+    assert.ok(!html.includes('assets/command/'+name+'.webp'));
+    assert.ok(html.includes('assets/command/'+name+'-vector.svg'));
+    const svg=await readFile(new URL('assets/command/'+name+'-vector.svg',root),'utf8');
+    assert.ok(svg.startsWith('<svg '));
+    assert.ok(svg.includes('viewBox='));
+    assert.ok(!svg.includes('<image'));
+  }
+});

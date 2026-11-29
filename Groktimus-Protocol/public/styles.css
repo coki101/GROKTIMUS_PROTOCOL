@@ -419,3 +419,7 @@ dialog::backdrop { background: #02070bc9; backdrop-filter: blur(3px); }
 @media (max-width:760px) {
   .hero { background-position:65% top; background-size:auto 330px; }
 }
+
+/* Native vector brand assets: no stretched screenshot crops. */
+.emblem img { object-fit: contain; }
+.hero h1 img, .brand-art { display:block; height:auto; }
