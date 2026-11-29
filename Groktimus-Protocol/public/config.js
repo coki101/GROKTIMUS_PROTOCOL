@@ -1,0 +1,9 @@
+// Public configuration. Never put private keys, secrets or credentials here.
+export const config = Object.freeze({
+  name: 'GROKTIMUS PROTOCOL', ticker: 'GTP', mint: 'eeeerrrttyu6778jjjjjjjj',
+  pumpfun: '', x: '', telegram: '', discord: '', youtube: '',
+  livestream: 'https://x.com/elonmusk/status/2127098052616016315',
+  // Set to 'live' only after the actual external livestream has been verified.
+  launchStatus: 'standby', // standby | live | online
+  network: 'mainnet-beta',
+});

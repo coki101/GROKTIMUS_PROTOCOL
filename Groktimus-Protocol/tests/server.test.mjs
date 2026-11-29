@@ -1,0 +1,8 @@
+import {test,before,after} from 'node:test';import assert from 'node:assert/strict';import {createServer} from '../server.mjs';import {once} from 'node:events';import {config} from '../public/config.js';
+const server=createServer();let base;before(async()=>{server.listen(0,'127.0.0.1');await once(server,'listening');base=`http://127.0.0.1:${server.address().port}`;});after(()=>server.close());
+test('homepage contains all seven sections',async()=>{const r=await fetch(base);assert.equal(r.status,200);const h=await r.text();for(const id of ['home','agents','arena','lab','staking','signals','leaderboard'])assert.ok(h.includes(`id="${id}"`));});
+test('health endpoint',async()=>{assert.equal((await(await fetch(base+'/health')).json()).status,'ok');});
+test('static resources',async()=>{for(const p of ['app.js','styles.css','config.js','assets/hero.webp','assets/reactor.webp','assets/globe.webp','assets/trophy.webp','assets/arena.webp','assets/neural.webp','assets/hero-bust.webp','assets/vision-bust.webp','assets/strategist-bust.webp','assets/executor-bust.webp','assets/guardian-bust.webp','assets/side-city.webp','assets/arena-environment.webp'])assert.equal((await fetch(base+'/'+p)).status,200,p);});
+test('missing files and path traversal are rejected',async()=>{for(const p of ['/missing','/%2e%2e%2fpackage.json','/package.json'])assert.equal((await fetch(base+p)).status,404);});
+test('unsupported methods rejected',async()=>{assert.equal((await fetch(base,{method:'POST'})).status,405);});
+test('configuration safe defaults',()=>{assert.equal(config.mint,'');assert.equal(config.launchStatus,'standby');assert.equal(config.network,'mainnet-beta');});
