@@ -190,13 +190,28 @@ test('mint validation and purchase links never point to a wrong token', async ()
   assert.equal(pumpfunUrl(mint,'https://example.com/coin/'+mint),null);
 });
 
-test('contract address keeps large type and wraps instead of truncating', async () => {
-  const css = await readFile(new URL('styles.css',root),'utf8');
-  const rule = css.match(/\.ca-address\s*\{[^}]+\}/)?.[0];
+
+test('contract header is isolated from legacy token styles and uses readable pixel sizes', async () => {
+  const html=await readFile(new URL('index.html',root),'utf8');
+  const css=await readFile(new URL('header.css',root),'utf8');
+  assert.match(html,/class="contract-card" id="contract"/);
+  assert.match(html,/href="header\.css\?v=[^"]+"/);
+  const rule=css.match(/#contract #contractAddress\s*\{[^}]+\}/)?.[0];
   assert.ok(rule);
-  assert.match(rule,/font:700 clamp\(26px,1\.65vw,34px\)/);
+  assert.match(rule,/font-size:24px/);
+  assert.match(rule,/font-weight:700/);
   assert.match(rule,/overflow-wrap:anywhere/);
   assert.match(rule,/white-space:normal/);
-  assert.ok(!rule.includes('ellipsis'));
-  assert.ok(css.includes('.ca-address { font-size:18px; line-height:1.3; }'));
+  assert.ok(css.includes('#contract #contractAddress { font-size:18px; }'));
+  const {createServer}=await import('../server.mjs');
+  const server=createServer();
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try {
+    const origin='http://127.0.0.1:'+server.address().port;
+    const href=html.match(/href="(header\.css\?v=[^"]+)"/)[1];
+    const response=await fetch(new URL(href,origin+'/'));
+    assert.equal(response.status,200);
+    assert.match(response.headers.get('content-type'),/^text\/css/);
+    assert.equal(await response.text(),css);
+  } finally { await new Promise(resolve=>server.close(resolve)); }
 });
