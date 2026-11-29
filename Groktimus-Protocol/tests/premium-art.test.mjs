@@ -15,7 +15,7 @@ test('homepage and client use premium sources without changing navigation', asyn
   const html = await readFile(new URL('index.html',root),'utf8');
   const js = await readFile(new URL('app.js',root),'utf8');
   for (const id of ['home','agents','arena','lab','staking','signals','leaderboard']) assert.ok(html.includes('id="' + id + '"'),id);
-  for (const name of assets) assert.ok(html.includes('img/premium/'+name)||js.includes('img/premium/'+name),name);
+  for (const name of assets.filter(name=>name!=='reactor.webp')) assert.ok(html.includes('img/premium/'+name)||js.includes('img/premium/'+name),name);
   execFileSync(process.execPath,['--check',new URL('app.js',root).pathname]);
 });
 test('generated variants, when present, are valid and include 4K long-edge exports', async () => {
@@ -95,4 +95,20 @@ test('command center and sidebar are built from original artwork and CSS, not mo
   const rail=await readFile(new URL('assets/command/rail-original.svg',root),'utf8');
   assert.ok(rail.startsWith('<svg '));
   assert.ok(!rail.includes('<image'));
+});
+
+test('staking uses independent original vector artwork, native APR and CSS card frames', async () => {
+  const html=await readFile(new URL('index.html',root),'utf8');
+  const css=await readFile(new URL('styles.css',root),'utf8');
+  const section=html.match(/<section id="staking"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section);
+  assert.ok(section.includes('assets/original/staking-reactor.svg'));
+  assert.ok(!section.includes('img/premium/reactor.webp'));
+  assert.ok(section.includes('class="gauge-art"'));
+  assert.equal((section.match(/<line /g)||[]).length,64);
+  for(const name of ['apr-dial.webp','frame-steel.webp','frame-ruby.webp','frame-aqua.webp']) assert.ok(!css.includes('assets/command/'+name),name);
+  const original=await readFile(new URL('assets/original/staking-reactor.svg',root),'utf8');
+  assert.ok(original.startsWith('<svg '));
+  assert.ok(!original.includes('<image'));
+  assert.ok(section.includes('id="tiers"'));
 });

@@ -13,7 +13,6 @@ const premiumArt = {
   "training": "img/premium/training.png",
   "combat": "img/premium/combat.png",
   "strategy": "img/premium/strategy.png",
-  "reactor": "img/premium/reactor.webp",
   "globe": "img/premium/globe.webp",
   "trophy": "img/premium/trophy.webp"
 };

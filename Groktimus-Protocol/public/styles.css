@@ -181,7 +181,6 @@ meter::-moz-meter-bar { background: #49e6ec; }
 .apr { display: flex; flex-direction: column; align-items: center; padding: .35rem; }
 .apr h3 { border: 0; background: none; font-size: 1.08rem; }
 .gauge { display: grid; place-items: center; position: relative; flex: 1; width: 100%; min-height: 0; }
-.gauge { background: url("assets/command/apr-dial.webp") center / contain no-repeat; }
 .gauge > div { z-index: 1; display: grid; align-content: center; justify-items: center; width: 80%; height: 95%; background: radial-gradient(ellipse,#791c204d,transparent 70%); font-family: var(--display); text-transform: uppercase; }
 .gauge small { font-size: .84rem; }
 .gauge strong { font: 700 3.12rem/1 var(--display); color: #ff8d90; text-shadow: 0 0 .82rem #f72a32; }
@@ -241,12 +240,9 @@ tbody tr:last-child td { border: 0; }
 .footer-end p { margin-top: 2.1rem; font: 1.02rem/1.35 var(--display); color: #d0dbdf; }
 
 /* Nine-slice highlights follow the artwork corners as each card resizes. */
-.agent::after, .tier::after { inset: -1px; border: .6rem solid transparent; border-image: var(--frame) 6 stretch; box-shadow: none; }
+.agent::after { inset: -1px; border: .6rem solid transparent; border-image: var(--frame) 6 stretch; box-shadow: none; }
 .agent { --frame: url("assets/command/frame-ice.webp"); }
 .agent:nth-child(2) { --frame: url("assets/command/frame-red.webp"); }
-.tier:nth-child(1) { --frame: url("assets/command/frame-steel.webp"); }
-.tier:nth-child(2) { --frame: url("assets/command/frame-ruby.webp"); }
-.tier:nth-child(3) { --frame: url("assets/command/frame-aqua.webp"); }
 .tier .btn { box-shadow: inset 0 0 .7rem color-mix(in srgb, var(--accent) 25%, transparent); }
 .tier:nth-child(2) .btn { background: linear-gradient(#94262c,#470d14 57%,#761b23); }
 .tier:nth-child(3) .btn { background: linear-gradient(#10515a,#092328 57%,#12454a); }
@@ -451,4 +447,21 @@ dialog::backdrop { background: #02070bc9; backdrop-filter: blur(3px); }
   .hero .actions { flex-wrap:wrap; }
   .launch-console { padding:12px 14px; }
   .topbar .brand { flex-shrink:1; }
+}
+
+/* Staking: original scalable reactor and native HUD. No raster mockup crops. */
+.staking-grid > .scene { margin-right:0; border-right:1px solid #476b78; background:radial-gradient(ellipse at 50% 64%,#59202a55,#101a21 60%,#080e13); }
+.staking-grid > .scene img { width:100%; height:100%; object-fit:contain; object-position:center; padding:.12rem; }
+.gauge { isolation:isolate; background:radial-gradient(ellipse at center,#5c182166,transparent 68%); }
+.gauge-art { position:absolute; width:100%; height:100%; inset:0; overflow:visible; pointer-events:none; }
+.gauge-art line { stroke-width:2.6; stroke-linecap:round; }
+.gauge-art .lit { stroke:#fa656d; filter:drop-shadow(0 0 2px #fb354b); }
+.gauge-art .unlit { stroke:#45606b; }
+.gauge > div { background:none; }
+.tier { isolation:isolate; box-shadow:inset 0 0 .45rem #000b,0 0 .45rem color-mix(in srgb,var(--accent) 15%,transparent); }
+.tier::after { inset:0; border:1px solid color-mix(in srgb,var(--accent) 75%,#132027); border-radius:inherit; box-shadow:inset 0 .16rem .22rem color-mix(in srgb,var(--accent) 55%,transparent),inset 0 -.16rem .35rem color-mix(in srgb,var(--accent) 27%,transparent); }
+@media (max-width:760px) {
+  .staking-grid > .scene { margin:0; }
+  .staking-grid > .scene img { max-height:190px; }
+  .gauge-art { max-height:170px; }
 }
