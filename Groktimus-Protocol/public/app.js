@@ -13,8 +13,6 @@ const premiumArt = {
   "training": "img/premium/training.png",
   "combat": "img/premium/combat.png",
   "strategy": "img/premium/strategy.png",
-  "globe": "img/premium/globe.webp",
-  "trophy": "img/premium/trophy.webp"
 };
 const art = name => premiumArt[name] || `assets/command/${name}.webp`;
 

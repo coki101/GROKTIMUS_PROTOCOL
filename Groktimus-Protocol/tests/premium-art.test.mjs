@@ -15,7 +15,7 @@ test('homepage and client use premium sources without changing navigation', asyn
   const html = await readFile(new URL('index.html',root),'utf8');
   const js = await readFile(new URL('app.js',root),'utf8');
   for (const id of ['home','agents','arena','lab','staking','signals','leaderboard']) assert.ok(html.includes('id="' + id + '"'),id);
-  for (const name of assets.filter(name=>name!=='reactor.webp')) assert.ok(html.includes('img/premium/'+name)||js.includes('img/premium/'+name),name);
+  for (const name of assets.filter(name=>!['reactor.webp','globe.webp','trophy.webp'].includes(name))) assert.ok(html.includes('img/premium/'+name)||js.includes('img/premium/'+name),name);
   execFileSync(process.execPath,['--check',new URL('app.js',root).pathname]);
 });
 test('generated variants, when present, are valid and include 4K long-edge exports', async () => {
@@ -111,4 +111,29 @@ test('staking uses independent original vector artwork, native APR and CSS card 
   assert.ok(original.startsWith('<svg '));
   assert.ok(!original.includes('<image'));
   assert.ok(section.includes('id="tiers"'));
+});
+
+test('Signal Network, Leaderboard and footer use original assets with no legacy cropped art', async () => {
+  const html=await readFile(new URL('index.html',root),'utf8');
+  const css=await readFile(new URL('styles.css',root),'utf8');
+  const js=await readFile(new URL('app.js',root),'utf8');
+  const signal=html.match(/<section id="signals"[\s\S]*?<\/section>/)?.[0];
+  const rank=html.match(/<section id="leaderboard"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(signal.includes('assets/original/signal-globe.svg'));
+  assert.ok(rank.includes('assets/original/rank-trophy.svg'));
+  assert.ok(!signal.includes('globe.webp'));
+  assert.ok(!rank.includes('trophy.webp'));
+  assert.ok(!js.includes('img/premium/globe.webp'));
+  assert.ok(!js.includes('img/premium/trophy.webp'));
+  for(const name of ['footer-edge.webp','footer-base.webp']) assert.ok(!css.includes('assets/command/'+name),name);
+  for(const name of ['signal-globe.svg','rank-trophy.svg']) {
+    const svg=await readFile(new URL('assets/original/'+name,root),'utf8');
+    assert.ok(svg.startsWith('<svg '));
+    assert.ok(!svg.includes('<image'));
+  }
+  assert.ok(signal.includes('id="signalsList"'));
+  assert.ok(rank.includes('id="ranking"'));
+  assert.ok(rank.includes('id="rankConnect"'));
+  assert.ok(signal.includes('Preview'));
+  assert.ok(rank.includes('preview'));
 });
