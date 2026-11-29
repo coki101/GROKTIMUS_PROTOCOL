@@ -409,3 +409,7 @@ dialog::backdrop { background: #02070bc9; backdrop-filter: blur(3px); }
 @media (max-width:760px) {
   .agent-art { object-position:50% 0%; }
 }
+
+
+/* Only the single background changes; all typography, controls and layout stay intact. */
+.hero.command-art-ready { background-image: var(--command-center-art); }

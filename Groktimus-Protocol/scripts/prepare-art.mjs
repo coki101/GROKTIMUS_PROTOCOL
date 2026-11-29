@@ -21,19 +21,26 @@ try {
   if (npm) execFileSync(process.execPath, [npm, ...args], { stdio: 'inherit', timeout: 120000 });
   else execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', args, { stdio: 'inherit', timeout: 120000, shell: process.platform === 'win32' });
   const sharp = createRequire(path.join(temp, 'package.json'))('sharp');
-  for (const file of (await readdir(root)).filter(name => /\.(png|webp)$/i.test(name))) {
+  // A new panoramic render may be placed in premium/command-center.webp.
+  // Until then, preserve the approved original scene, not a different humanoid.
+  const sourceFiles = (await readdir(root)).filter(name => /\.(png|webp)$/i.test(name));
+  if (!sourceFiles.includes('command-center.webp')) sourceFiles.push('command-center.webp');
+  for (const file of sourceFiles) {
     const name = path.parse(file).name;
     try {
-      const input = path.join(root, file);
+      const input = file === 'command-center.webp' && !(await readdir(root)).includes(file)
+        ? path.resolve(root, '../../assets/command/command-center.webp')
+        : path.join(root, file);
       const meta = await sharp(input).metadata();
       const longEdge = Math.max(meta.width, meta.height);
       const variants = [];
-      for (const [label, edge] of [['web', Math.min(1600, longEdge)], ['4k', 3840]]) {
+      for (const [label, edge] of [['web', name === 'command-center' ? 1920 : Math.min(1600, longEdge)], ['4k', 3840]]) {
         const width = Math.max(1, Math.round(meta.width * edge / longEdge));
         const height = Math.max(1, Math.round(meta.height * edge / longEdge));
         const dest = name + '-' + label + '.webp';
-        await sharp(input).resize(width, height, { kernel: 'lanczos3' })
-          .webp({ quality: 87, alphaQuality: 95, effort: 4 }).toFile(path.join(out, dest));
+        let pipeline = sharp(input).resize(width, height, { kernel: 'lanczos3' });
+        if (name === 'command-center' && longEdge < edge) pipeline = pipeline.sharpen({sigma: 0.6});
+        await pipeline.webp({ quality: name === 'command-center' ? 92 : 87, alphaQuality: 95, effort: 4 }).toFile(path.join(out, dest));
         variants.push({ url: 'img/premium/generated/' + dest, width, height });
       }
       manifest[name] = variants;
